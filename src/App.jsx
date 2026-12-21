@@ -13,12 +13,14 @@ import {
   FileText,
   FolderGit2,
   GitBranch,
+  GitPullRequest,
   Github,
   GraduationCap,
   Languages,
   LayoutTemplate,
   Mail,
   MapPin,
+  MessageSquare,
   Phone,
   Server,
   ShieldCheck,
@@ -27,8 +29,10 @@ import {
   Workflow,
   Wrench,
   X,
+  ZoomIn,
 } from 'lucide-react';
 import {
+  aiIntegrations,
   experience,
   extraInfo,
   getProjectPreview,
@@ -108,6 +112,7 @@ function Header() {
     ['about', 'О себе'],
     ['experience', 'Опыт'],
     ['skills', 'Стек'],
+    ['ai-integrations', 'AI-интеграции'],
     ['legacy', 'Легаси-проекты'],
     ['education', 'Образование'],
     ['contact', 'Контакты'],
@@ -499,6 +504,128 @@ function ProjectModal({ project, onClose }) {
   );
 }
 
+// Иконки для карточек AI-интеграций
+const aiIntegrationIcons = {
+  bot: MessageSquare,
+  review: GitPullRequest,
+  gantt: Workflow,
+};
+
+// Просмотр скриншота AI-интеграции в полном размере
+function ScreenshotModal({ shot, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={shot.alt}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="modal shot-modal">
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Закрыть">
+          <X size={18} />
+        </button>
+        <div className="shot-modal-media">
+          <img src={shot.src} alt={shot.alt} />
+        </div>
+        {shot.caption && <p className="shot-modal-caption">{shot.caption}</p>}
+      </div>
+    </div>
+  );
+}
+
+function AiIntegrations() {
+  const [activeShot, setActiveShot] = useState(null);
+
+  return (
+    <section className="section" id="ai-integrations">
+      <div className="container">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow">AI в рабочих процессах</span>
+            <h2 className="section-title">Интеграция ИИ в процессы компании</h2>
+            <p className="section-lead">
+              Примеры того, как LLM и боты встроены в ежедневную работу команды: уведомления по
+              задачам Jira, авторевью merge request’ов и аналитика времени. Нажмите на скриншот,
+              чтобы открыть его в полном размере.
+            </p>
+          </div>
+        </div>
+
+        <div className="ai-grid">
+          {aiIntegrations.map((item) => {
+            const Icon = aiIntegrationIcons[item.icon] || Sparkles;
+            const shots = item.screenshots || [];
+            const multiple = shots.length > 1;
+            return (
+              <article className="ai-card" key={item.id}>
+                <div className="ai-card-info">
+                  <div className="ai-card-head">
+                    <span className="ai-card-icon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="ai-card-tag">{item.tag}</span>
+                  </div>
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                  <ul className="ai-points">
+                    {item.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  <div className="chip-row ai-stack">
+                    {item.stack.map((tech) => (
+                      <span className="chip" key={tech}>
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className={`ai-shots ${multiple ? 'ai-shots-double' : 'ai-shots-single'}`}>
+                  {shots.map((shot) => (
+                    <figure className="ai-shot" key={shot.src}>
+                      <button
+                        type="button"
+                        className="ai-shot-btn"
+                        onClick={() => setActiveShot(shot)}
+                        aria-label={`Открыть скриншот в полном размере: ${shot.caption || shot.alt}`}
+                      >
+                        <img src={shot.src} alt={shot.alt} loading="lazy" />
+                        <span className="ai-shot-zoom" aria-hidden="true">
+                          <ZoomIn size={16} />
+                        </span>
+                      </button>
+                      <figcaption>{shot.caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      {activeShot && <ScreenshotModal shot={activeShot} onClose={() => setActiveShot(null)} />}
+    </section>
+  );
+}
+
 function LegacyProjects() {
   const [filter, setFilter] = useState('all');
   const [modalProject, setModalProject] = useState(null);
@@ -516,7 +643,7 @@ function LegacyProjects() {
             <span className="eyebrow">Легаси-портфолио</span>
             <h2 className="section-title">Проекты, написанные руками — до эры ИИ</h2>
             <p className="section-lead">
-              2018–2023: игры на Three.js, дипломный AST-редактор, чаты, стриминг и алгоритмы.
+              2019: игры на Three.js, дипломный AST-редактор, чаты, стриминг и алгоритмы.
               Всё это — до того, как LLM стали частью рабочего процесса.
             </p>
           </div>
@@ -525,7 +652,7 @@ function LegacyProjects() {
         <div className="legacy-banner">
           <FolderGit2 size={20} />
           <p>
-            <strong>Отдельный блок «до ИИ».</strong> Эти проекты написаны вручную в 2018–2023 годах —
+            <strong>Отдельный блок «до ИИ».</strong> Эти проекты написаны вручную в 2019 году —
             без кодогенерации и LLM-ассистентов. Они показывают фундамент: алгоритмы, сети, 3D,
             fullstack и умение доводить пет-проекты до рабочей демо-страницы.
           </p>
@@ -739,6 +866,7 @@ export default function App() {
         <About />
         <Experience />
         <Skills />
+        <AiIntegrations />
         <LegacyProjects />
         <Education />
         <Contact />
