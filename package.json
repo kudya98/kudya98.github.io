@@ -1,0 +1,21 @@
+{
+  "name": "kudya98-portfolio",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Визитная карточка AI-разработчика — Кудяков Степан (React + Vite, сборка в dist для GitHub Pages)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/publish-root.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
