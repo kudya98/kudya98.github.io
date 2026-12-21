@@ -32,7 +32,7 @@ export const profile = {
   },
   languages: [
     { name: 'Русский', level: 'родной', value: 100 },
-    { name: 'Английский', level: 'C1 — продвинутый', value: 80 },
+    { name: 'Английский', level: 'B2 — средне-продвинутый', value: 65 },
   ],
   education: {
     year: '2020',
